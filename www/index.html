@@ -1,1 +1,178 @@
-
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>سَكينة – SAKINA</title>
+<meta name="claude:search" content="سَكينة تطبيق عربي للهدوء النفسي وتنظيم المشاعر. فيه تهدئة فورية بالتنفس، دفتر فضفضة، متابعة يومية للمزاج، أصوات طبيعة وقسم أمان نفسي. ألوان خضراء هادئة وبيج. شبيه بتطبيقات التأمل والعافية.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#FBF8F1;--card:#F3EBDD;--ch:#F1E3C8;--sage:#7E9170;--sd:#55664A;--tx:#2F372A;--mu:#6E7766;--red:#B5533C;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1D221B;--card:#2A3026;--ch:#383B2A;--sage:#9BB08A;--sd:#B7C9A8;--tx:#ECEFE6;--mu:#A5AE9B;--red:#E08A72}}
+:root[data-theme="dark"]{--bg:#1D221B;--card:#2A3026;--ch:#383B2A;--sage:#9BB08A;--sd:#B7C9A8;--tx:#ECEFE6;--mu:#A5AE9B;--red:#E08A72}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,sans-serif;line-height:1.7}
+#app{max-width:560px;margin:auto;padding:14px 16px 96px}
+h1{font-size:22px;margin:6px 0}h2{font-size:18px;margin:14px 0 8px}p{margin:6px 0}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:700;color:var(--sd);font-size:20px}
+.card{background:var(--card);border-radius:20px;padding:14px;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:0;border-radius:16px;padding:14px;background:var(--card);color:var(--tx);font:inherit;font-size:16px;cursor:pointer;width:100%;text-align:center;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.pri{background:var(--sage);color:#fff}.sos{background:var(--red);color:#fff}
+.chip{display:inline-block;border:0;background:var(--ch);color:var(--tx);border-radius:20px;padding:8px 14px;margin:4px;font:inherit;cursor:pointer}
+.chip.on{background:var(--sage);color:#fff}
+textarea,input,select{width:100%;border:1px solid var(--ch);background:var(--bg);color:var(--tx);border-radius:14px;padding:12px;font:inherit;font-size:16px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{background:none;border:0;color:var(--mu);font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;flex:1}
+nav button.on{color:var(--sd);font-weight:700}nav span{font-size:20px}
+.orb{width:200px;height:200px;border-radius:50%;margin:24px auto;background:radial-gradient(circle,var(--ch),var(--sage));display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;transition:transform 4s ease-in-out;box-shadow:0 0 40px var(--sage)}
+.mu{color:var(--mu);font-size:14px}.c{text-align:center}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.bars{display:flex;align-items:flex-end;gap:6px;height:100px;margin-top:8px}
+.bars div{flex:1;background:var(--sage);border-radius:6px 6px 0 0;min-height:4px}
+.warn{background:var(--red);color:#fff;border-radius:16px;padding:12px;margin:10px 0}
+a.tel{display:block;background:var(--sage);color:#fff;border-radius:14px;padding:12px;margin:6px 0;text-align:center;text-decoration:none}
+input[type=range]{padding:0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="nav"></nav>
+<script>
+const $=s=>document.querySelector(s);
+const DEF={journal:[],track:[],good:[],pin:null,faith:true,rem:{on:false,t:"20:00"},sos:{name:"",tel:""},theme:"auto"};
+let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem("sakina")||"{}"))}catch(e){S=Object.assign({},DEF)}
+function save(){try{localStorage.setItem("sakina",JSON.stringify(S))}catch(e){}}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const DANGER=/انتحر|أنتحر|اموت|أموت|أنهي حياتي|انهي حياتي|اقتل نفسي|أقتل نفسي|أؤذي نفسي|اذي نفسي|إيذاء نفسي|مش عايز أعيش|مش عايز اعيش/;
+let view="home",unlocked=false,timer=null,audio=null;
+const TABS=[["home","🏡","الرئيسية"],["calm","🌿","هدوء"],["journal","📓","دفتري"],["track","📈","حالتي"],["lib","🎧","طمأنينة"]];
+const HELLO=["إزيك النهارده؟ خلينا نطمن عليك","خد نفسًا.. أنت تستحق لحظة هدوء","مش لازم تحل كل حاجة النهارده","أهلًا بيك، المكان هنا آمن وخاص"];
+function go(v){stopAll();view=v;render();scrollTo(0,0)}
+function stopAll(){clearInterval(timer);timer=null;if(audio){try{audio.ctx.close()}catch(e){}audio=null}}
+function render(){
+$("#nav").innerHTML=TABS.map(t=>`<button class="${view===t[0]?"on":""}" onclick="go('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join("");
+const top=`<div class="top"><div class="logo">🌱 سَكينة</div><button class="chip" style="background:var(--red);color:#fff" onclick="go('sos')">مساعدة عاجلة</button></div>`;
+$("#app").innerHTML=top+(V[view]?V[view]():"");
+if(view==="settings")initSettings();
+}
+const V={};
+V.home=()=>`<h1>${HELLO[new Date().getDate()%HELLO.length]}</h1>
+<div class="grid">
+<button class="btn sos" style="background:var(--sage)" onclick="go('calm')">أنا مش بخير الآن</button>
+<button class="btn" onclick="go('calm')">محتاج أهدأ</button>
+<button class="btn" onclick="go('journal')">عايز أفضفض</button>
+<button class="btn" onclick="go('track')">عايز أفهم مشاعري</button>
+<button class="btn" onclick="go('lib')">جلسة هدوء</button>
+<button class="btn" onclick="go('good')">صندوق الخير والذكريات 🌟</button>
+<button class="btn" onclick="go('settings')">الإعدادات والنسخ الاحتياطي</button></div>
+<div class="card"><b>🌟 ${HQ[new Date().getDate()%HQ.length]}</b><textarea id="hq" rows="2" placeholder="اكتب ولو سطر واحد..." style="margin-top:8px"></textarea><div class="grid" style="margin-top:8px"><button class="btn pri" onclick="qs('خير')">حفظ كخير صغير</button><button class="btn" onclick="qs('ذكرى')">حفظ كذكرى سعيدة</button></div>${(()=>{const m=S.good.filter(g=>g.k==='ذكرى');return m.length?`<p class="mu" style="margin-top:10px">💛 من صندوقك: ${esc(rnd(m).t)}</p>`:''})()}</div>
+<div class="card"><b>رحلتي اليومية</b><p class="mu">${S.track.length} يوم مسجّل · ${S.journal.length} كتابة في الدفتر</p>
+<p class="mu">${S.track.some(x=>x.d===today())?"سجّلت حالتك النهارده 👏":"لسه ما سجلتش حالتك النهارده – دقيقة واحدة تكفي."}</p></div>
+<p class="mu c">سَكينة أداة دعم ومساندة، وليست بديلًا عن الطبيب أو المعالج النفسي.</p>`;
+/* calm */
+const TIPS={"غضب":"ابعد عن الموقف لو تقدر. خد نفس بطيء وازفر أطول من الشهيق. ما تاخدش قرار أو ترد دلوقتي، استنى لحد ما الانفعال ينزل.","قلق":"القلق بيركّز على المستقبل. ارجع للحظة الحالية: حس بقدميك على الأرض، وقول لنفسك: أنا آمن دلوقتي.","حزن":"الحزن مش ضعف. اسمح له يعدّي. اشرب مية، وخد نفس هادي، وفكر في شخص تقدر تكلمه.","تفكير زائد":"اكتب الأفكار على ورقة أو في الدفتر، وبعدين اسأل: هل ده في إيدي دلوقتي؟ لو لأ، سيبه جانب وارجع لتنفسك."};
+let cm=3,cs="";
+V.calm=()=>`<h1>خلينا نهدّى سوا</h1><p class="mu">اختار اللي يناسبك، مفيش حاجة إجبارية.</p>
+<div class="card"><b>حاسس بإيه؟</b><div>${Object.keys(TIPS).map(k=>`<button class="chip ${cs===k?"on":""}" onclick="cs='${k}';render()">${k}</button>`).join("")}</div>${cs?`<p>${TIPS[cs]}</p>${mem()}`:""}</div>
+<div class="card"><b>تمرين التنفس</b><p class="mu">شهيق 4 · ثبات 2 · زفير 6</p><div>${[1,3,5].map(m=>`<button class="chip ${cm===m?"on":""}" onclick="cm=${m};render()">${m} دقيقة</button>`).join("")}</div><button class="btn pri" style="margin-top:8px" onclick="breath()">ابدأ</button></div>
+<div class="card"><b>تمرين 5-4-3-2-1 (الانتباه للحظة)</b><button class="btn" style="margin-top:8px" onclick="ground(0)">ابدأ</button></div>`;
+function breath(){
+let left=cm*60,ph=0;const P=[["شهيق",4,1.25],["ثبّت",2,1.25],["زفير",6,.8]];let tl=P[0][1];
+$("#app").innerHTML=`<div class="c"><h1>تنفّس معايا</h1><div class="orb" id="orb">شهيق</div><p class="mu" id="tm"></p><button class="btn" onclick="go('calm')">إنهاء</button></div>`;
+const o=$("#orb");
+function setP(){const p=P[ph];o.textContent=p[0];o.style.transitionDuration=p[1]+"s";o.style.transform=`scale(${p[2]})`;}
+setP();
+timer=setInterval(()=>{left--;tl--;if(left<=0){clearInterval(timer);$("#app").innerHTML=`<div class="c card"><h1>أحسنت 🌿</h1><p>خدت وقت لنفسك، وده مهم.</p><button class="btn pri" onclick="go('home')">رجوع</button></div>`;return}
+if(tl<=0){ph=(ph+1)%3;tl=P[ph][1];setP()}
+const t=$("#tm");if(t)t.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0")},1000);}
+const G=["سمّي 5 حاجات تشوفها حواليك","حس بـ 4 حاجات تلمسها (الكرسي، هدومك…)","اسمع 3 أصوات حواليك","اشمّ أو تخيّل 2 روائح","حس بطعم واحد في بقك، وخد نفس عميق"];
+function ground(i){if(i>=G.length){go("home");return}
+$("#app").innerHTML=`<div class="card c"><p class="mu">${i+1} / ${G.length}</p><h1>${G[i]}</h1><button class="btn pri" onclick="ground(${i+1})">${i<4?"التالي":"خلصت"}</button><button class="btn" style="margin-top:8px" onclick="go('calm')">إنهاء</button></div>`}
+/* journal */
+const Q=["إيه اللي مضايقك؟","إيه أكتر حاجة شاغلة تفكيرك؟","هل أنت غاضب أم حزين أم خايف؟","إيه الحاجة اللي كنت محتاج تسمعها النهارده؟"];
+let qi=0;
+V.journal=()=>{
+if(S.pin&&!unlocked)return `<h1>دفتري مقفول 🔒</h1><div class="card"><input id="pin" type="password" inputmode="numeric" placeholder="الرمز السري"><button class="btn pri" style="margin-top:8px" onclick="unlock()">فتح</button></div>`;
+return `<h1>مساحة الفضفضة</h1><p class="mu">كلامك هنا بيتخزن على جهازك بس.</p>
+<div class="card"><p><b>${Q[qi]}</b> <button class="chip" onclick="qi=(qi+1)%Q.length;render()">سؤال تاني</button></p><textarea id="jt" rows="5" placeholder="اكتب براحتك..."></textarea><button class="btn pri" style="margin-top:8px" onclick="addJ()">حفظ</button></div>
+${S.journal.slice().reverse().map(j=>`<div class="card"><div class="row"><span class="mu">${j.d}</span><button class="chip" onclick="delJ(${j.id})">حذف</button></div><p>${esc(j.t).replace(/\n/g,"<br>")}</p></div>`).join("")||'<p class="mu c">لسه مفيش كتابات.</p>'}`};
+async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("sakina"+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function unlock(){if(await sha($("#pin").value)===S.pin){unlocked=true;render()}else alert("الرمز غير صحيح")}
+function addJ(){const t=$("#jt").value.trim();if(!t)return;S.journal.push({id:Date.now(),d:new Date().toLocaleString("ar-EG"),t});save();
+if(DANGER.test(t)){go("sos");return}render()}
+function delJ(id){if(confirm("متأكد إنك عايز تحذف الكتابة دي؟")){S.journal=S.journal.filter(j=>j.id!==id);save();render()}}
+/* track */
+let tf={s:5,e:5,m:"هادئ",sl:"متوسطة",c:"",h:""};
+V.track=()=>{
+const last=S.track.slice(-7);
+return `<h1>حالتي</h1><div class="card"><label>مستوى الضغط: <b id="sv">${tf.s}</b> / 10</label><input type="range" min="1" max="10" value="${tf.s}" oninput="tf.s=+this.value;$('#sv').textContent=this.value">
+<label>مستوى الطاقة: <b id="ev">${tf.e}</b> / 10</label><input type="range" min="1" max="10" value="${tf.e}" oninput="tf.e=+this.value;$('#ev').textContent=this.value">
+<p>المزاج:</p>${["هادئ","سعيد","قلقان","حزين","غاضب","مرهق"].map(m=>`<button class="chip ${tf.m===m?"on":""}" onclick="tf.m='${m}';tr()">${m}</button>`).join("")}
+<p>جودة النوم:</p>${["سيئة","متوسطة","كويسة"].map(m=>`<button class="chip ${tf.sl===m?"on":""}" onclick="tf.sl='${m}';tr()">${m}</button>`).join("")}
+<input id="tc" placeholder="أهم سبب للتوتر" value="${esc(tf.c)}" style="margin:6px 0"><input id="th" placeholder="إيه اللي ساعدك تهدى؟" value="${esc(tf.h)}">
+<button class="btn pri" style="margin-top:8px" onclick="addT()">حفظ تسجيل النهارده</button></div>
+<div class="card"><b>الضغط آخر 7 تسجيلات</b><div class="bars">${last.map(x=>`<div title="${x.d}" style="height:${x.s*10}%"></div>`).join("")||'<span class="mu">سجّل أول يوم لتظهر الرسوم.</span>'}</div>
+<p class="mu">متوسط الضغط: ${last.length?(last.reduce((a,x)=>a+x.s,0)/last.length).toFixed(1):"-"} · مجرد ملاحظة للأنماط، مش تشخيص.</p></div>
+${S.track.slice(-5).reverse().map(x=>`<div class="card"><span class="mu">${x.d}</span> · ضغط ${x.s} · طاقة ${x.e} · ${x.m} · نوم ${x.sl}${x.c?`<br>السبب: ${esc(x.c)}`:""}${x.h?`<br>ساعدني: ${esc(x.h)}`:""}</div>`).join("")}`};
+function tr(){tf.c=$("#tc").value;tf.h=$("#th").value;render()}
+function addT(){tf.c=$("#tc").value;tf.h=$("#th").value;S.track=S.track.filter(x=>x.d!==today());S.track.push(Object.assign({d:today()},tf));S.track.sort((a,b)=>a.d<b.d?-1:1);save();
+const hi=tf.s>=9&&["حزين","مرهق"].includes(tf.m);render();if(hi)alert("واضح إن الضغط عالي جدًا. جرّب تكلم حد قريب منك، ولو حسيت بخطر اضغط «مساعدة عاجلة».")}
+/* library */
+const MSG=["مش لازم تكون قوي طول الوقت.","اللي حاسه دلوقتي هيعدّي زي ما عدّى قبل كده.","كفاية إنك حاولت النهارده.","خد وقتك، مفيش سباق."];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const VERSES=["﴿فَإِنَّ مَعَ الْعُسْرِ يُسْرًا * إِنَّ مَعَ الْعُسْرِ يُسْرًا﴾ (الشرح: 5-6)","﴿لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا﴾ (البقرة: 286)","﴿وَلَا تَهِنُوا وَلَا تَحْزَنُوا وَأَنْتُمُ الْأَعْلَوْنَ إِنْ كُنْتُمْ مُؤْمِنِينَ﴾ (آل عمران: 139)","﴿أَلَيْسَ اللَّهُ بِكَافٍ عَبْدَهُ﴾ (الزمر: 36)","﴿وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَى﴾ (الضحى: 5)","﴿وَمَنْ يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ﴾ (الطلاق: 3)","﴿لَا تَقْنَطُوا مِنْ رَحْمَةِ اللَّهِ﴾ (الزمر: 53)","﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾ (الرعد: 28)"];
+const mem=()=>{let h="";const m=S.good.filter(g=>g.k==="ذكرى");if(m.length)h+=`<div class="card" style="background:var(--ch)"><b>افتكر لحظة حلوة 💛</b><p>${esc(rnd(m).t)}</p></div>`;if(S.faith)h+=`<p class="mu">${rnd(VERSES)}</p>`;return h};
+const FAITH=["﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾ (الرعد: 28)","حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ","لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ","اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الهَمِّ وَالحَزَنِ"];
+V.lib=()=>`<h1>ركن الطمأنينة</h1><div class="card"><b>أصوات هادية</b><p class="mu">بتشتغل بدون إنترنت.</p>${[["rain","🌧️ مطر"],["waves","🌊 أمواج"],["wind","🍃 رياح"]].map(a=>`<button class="chip ${audio&&audio.k===a[0]?"on":""}" onclick="snd('${a[0]}')">${a[1]}</button>`).join("")}<button class="chip" onclick="stopAll();render()">إيقاف</button></div>
+<div class="card"><b>رسالة طمأنينة</b><p id="msg">${MSG[0]}</p><button class="chip" onclick="$('#msg').textContent=MSG[Math.floor(Math.random()*MSG.length)]">رسالة تانية</button></div>
+${S.faith?`<div class="card"><b>آيات وأذكار للراحة (اختياري)</b><p id="fm">${VERSES[0]}</p><button class="chip" onclick="$('#fm').textContent=rnd(VERSES.concat(FAITH))">التالي</button></div>`:""}
+<button class="btn" onclick="S.faith=!S.faith;save();render()">${S.faith?"إخفاء المحتوى الإيماني":"إظهار المحتوى الإيماني"}</button>`;
+function snd(k){stopAll();const C=new (window.AudioContext||window.webkitAudioContext)();const n=C.sampleRate*2,b=C.createBuffer(1,n,C.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+const s=C.createBufferSource();s.buffer=b;s.loop=true;const f=C.createBiquadFilter(),g=C.createGain();g.gain.value=.25;
+if(k==="rain"){f.type="highpass";f.frequency.value=900}else{f.type="lowpass";f.frequency.value=k==="wind"?500:350;
+const l=C.createOscillator(),lg=C.createGain();l.frequency.value=k==="wind"?.15:.1;lg.gain.value=.18;l.connect(lg);lg.connect(g.gain);l.start()}
+s.connect(f);f.connect(g);g.connect(C.destination);s.start();audio={ctx:C,k};render()}
+/* good */
+const HQ=["إيه اللي عملته النهارده وحسّسك بقيمتك، حتى لو صغير؟","في موقف خلّاك سعيد ولو للحظة النهارده؟","مين أو إيه خلّاك تبتسم النهارده؟","ساعدت حد النهارده بأي حاجة بسيطة؟"];
+function qs(k){const t=$("#hq").value.trim();if(!t){alert("اكتب ولو كلمتين 🌿");return}S.good.push({id:Date.now(),k,d:new Date().toLocaleDateString("ar-EG"),t});save();render();alert(k==="خير"?"جميل! الخير الصغير له قيمة كبيرة 🌟":"اتحفظت، وهفكّرك بيها وقت ما تحتاج 💛")}
+let gk="خير",gt="";
+V.good=()=>{const n=S.good.filter(g=>g.k==="خير").length;return `<h1>صندوق الخير والذكريات</h1><p class="mu">أي خير صغير عملته، أو ذكرى حلوة. كلها بتفرق، وبتفكّرك بقيمتك.</p>
+<div class="card"><p class="mu">ورد في الحديث أن التبسّم في وجه أخيك صدقة، وأن إماطة الأذى عن الطريق صدقة. الخير الصغير ليه قيمة كبيرة.</p>
+<div>${[["خير","🌟 خير صغير عملته"],["ذكرى","💛 ذكرى سعيدة"]].map(a=>`<button class="chip ${gk===a[0]?"on":""}" onclick="gk='${a[0]}';gt=$('#gt').value;render()">${a[1]}</button>`).join("")}</div>
+<textarea id="gt" rows="3" placeholder="${gk==="خير"?"مثلًا: ساعدت حد يعدّي الطريق، شلت حاجة مؤذية من الطريق، قلت كلمة حلوة…":"مثلًا: يوم قضيته مع ناس بحبهم، لحظة نجاح، ضحكة ما أنساهاش…"}" style="margin-top:8px">${esc(gt)}</textarea>
+<button class="btn pri" style="margin-top:8px" onclick="addG()">حفظ</button></div>
+<p class="mu c">${n?`عملت ${n} خير صغير لحد دلوقتي 🌿`:"ابدأ بأول خير صغير النهارده."}</p>
+${S.good.slice().reverse().map(g=>`<div class="card"><div class="row"><span class="mu">${g.k==="خير"?"🌟":"💛"} ${g.d}</span><button class="chip" onclick="delG(${g.id})">حذف</button></div><p>${esc(g.t)}</p></div>`).join("")}`};
+function addG(){const t=$("#gt").value.trim();if(!t)return;S.good.push({id:Date.now(),k:gk,d:new Date().toLocaleDateString("ar-EG"),t});gt="";save();render()}
+function delG(id){if(confirm("حذف؟")){S.good=S.good.filter(g=>g.id!==id);save();render()}}
+/* safety */
+V.sos=()=>`<div class="warn"><b>مش لوحدك، وسلامتك أهم حاجة دلوقتي.</b><br>لو الألم حاسسه أكبر من قدرتك، أو حاسس إنك في خطر: خد نفس، وكلّم حد قريب منك دلوقتي. اللحظة دي صعبة، لكنها بتعدّي، وإنت تستحق مساعدة.</div>
+<div class="card"><p>١) كلّم شخص موثوق دلوقتي (قريب، صديق، جار) وقوله إنك مش بخير.</p><p>٢) ابعد عن أي حاجة ممكن تأذيك.</p><p>٣) اتصل بالطوارئ أو خط دعم نفسي في بلدك.</p></div>
+${S.sos.tel?`<a class="tel" href="tel:${esc(S.sos.tel)}">📞 اتصل بـ ${esc(S.sos.name||"شخصي الموثوق")}</a>`:'<p class="mu">تقدر تحفظ رقم شخص موثوق من الإعدادات.</p>'}
+<a class="tel" style="background:var(--red)" href="tel:123">🚑 إسعاف مصر 123 (تأكد من رقم بلدك)</a>
+<a class="tel" href="tel:08008880700">☎️ خط الدعم النفسي – مصر 08008880700 (تأكد من الرقم)</a>
+<p class="mu">التطبيق لا يستطيع طلب النجدة بنفسه؛ التواصل مع إنسان حقيقي هو الخطوة الأهم.</p>
+<button class="btn" onclick="go('home')">رجوع</button>`;
+/* settings */
+V.settings=()=>`<h1>الإعدادات</h1>
+<div class="card"><b>شخص موثوق للطوارئ</b><input id="sn" placeholder="الاسم" value="${esc(S.sos.name)}" style="margin:6px 0"><input id="st" type="tel" placeholder="رقم الهاتف" value="${esc(S.sos.tel)}"><button class="btn" style="margin-top:8px" onclick="S.sos={name:$('#sn').value,tel:$('#st').value.replace(/[^+\\d]/g,'')};save();alert('تم الحفظ')">حفظ</button></div>
+<div class="card"><b>قفل الدفتر</b><input id="np" type="password" inputmode="numeric" placeholder="رمز جديد (اتركه فاضي لإلغاء القفل)" style="margin:6px 0"><button class="btn" onclick="setPin()">تطبيق</button></div>
+<div class="card"><b>تذكير يومي لطيف</b><div class="row"><label><input type="checkbox" id="ro" ${S.rem.on?"checked":""} style="width:auto"> تفعيل</label><input type="time" id="rt" value="${S.rem.t}" style="width:130px"></div><button class="btn" style="margin-top:8px" onclick="setRem()">حفظ</button><p class="mu">التذكير يعمل أثناء فتح التطبيق أو تثبيته؛ للإشعارات الدائمة في الخلفية استخدم نسخة APK (Capacitor).</p></div>
+<div class="card"><b>نسخة احتياطية</b><button class="btn" onclick="exp()">تصدير</button><input type="file" id="imp" accept=".json" style="margin-top:8px" onchange="imp(this)"></div>
+<button class="btn" onclick="go('home')">رجوع</button>`;
+function initSettings(){}
+async function setPin(){const v=$("#np").value;S.pin=v?await sha(v):null;unlocked=true;save();alert(v?"تم تفعيل القفل":"تم إلغاء القفل")}
+const RM=["خذ دقيقة لنفسك.","مش لازم تحل كل حاجة النهارده.","هل اطمأننت على نفسك اليوم؟","خمس دقائق هدوء ممكن تفرق."];
+function setRem(){S.rem={on:$("#ro").checked,t:$("#rt").value};save();if(S.rem.on&&"Notification"in window)Notification.requestPermission();alert("تم الحفظ")}
+setInterval(()=>{if(!S.rem.on)return;const n=new Date(),t=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
+if(t===S.rem.t&&S.rem.last!==today()){S.rem.last=today();save();const m=RM[n.getDate()%4];if("Notification"in window&&Notification.permission==="granted")new Notification("سَكينة",{body:m});else alert(m)}},20000);
+function exp(){const a=document.createElement("a");a.href="data:application/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(S));a.download="sakina-backup.json";a.click()}
+function imp(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!Array.isArray(o.journal)||!Array.isArray(o.track))throw 0;S=Object.assign({},DEF,o);save();alert("تم الاستيراد");go("home")}catch(e){alert("الملف غير صالح")}};r.readAsText(f)}
+render();
+</script>
+</body>
+</html>
