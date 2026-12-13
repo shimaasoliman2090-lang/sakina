@@ -1,0 +1,6 @@
+{
+  "appId": "com.sakina.app",
+  "appName": "سَكينة",
+  "webDir": "www",
+  "android": { "backgroundColor": "#FBF8F1" }
+}
